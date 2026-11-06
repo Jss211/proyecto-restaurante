@@ -3,6 +3,7 @@ import type { CartItem, DeliveryType } from '../types/restaurant';
 import { formatCurrency } from '../utils/format';
 import { buildWhatsAppLink } from '../utils/whatsapp';
 import { X, Send, User, Phone, MapPin, CheckCircle2 } from 'lucide-react';
+import { YapeLogo, PlinLogo, CashLogo } from './PaymentBadges';
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -25,7 +26,6 @@ export default function CheckoutModal({
   deliveryType,
   onOrderCompleted,
 }: CheckoutModalProps) {
-  // Estado del formulario de contacto
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [address, setAddress] = useState('');
@@ -34,28 +34,25 @@ export default function CheckoutModal({
 
   if (!isOpen) return null;
 
-  // Manejo del envío del pedido
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
 
-    // Validaciones básicas de cliente
     if (!customerName.trim()) {
       setErrorMsg('Por favor ingresa tu nombre completo.');
       return;
     }
 
     if (!phone.trim() || phone.trim().length < 9) {
-      setErrorMsg('Por favor ingresa un número de teléfono válido (9 dígitos).');
+      setErrorMsg('Por favor ingresa un número de celular válido (9 dígitos).');
       return;
     }
 
     if (deliveryType === 'delivery' && !address.trim()) {
-      setErrorMsg('Por favor ingresa tu dirección de entrega y alguna referencia.');
+      setErrorMsg('Por favor ingresa tu dirección de entrega y referencia.');
       return;
     }
 
-    // Generamos el enlace oficial de WhatsApp con todo el presupuesto formateado
     const whatsappUrl = buildWhatsAppLink({
       customerName: customerName.trim(),
       phone: phone.trim(),
@@ -68,33 +65,28 @@ export default function CheckoutModal({
       paymentMethod,
     });
 
-    // Abrimos WhatsApp en una pestaña nueva o directamente en la app del celular
     window.open(whatsappUrl, '_blank');
-
-    // Vaciamos el carrito y cerramos el modal
     onOrderCompleted();
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto p-4 flex items-center justify-center">
-      {/* Fondo oscuro traslúcido */}
       <div
-        className="fixed inset-0 bg-black/60 backdrop-blur-sm"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      {/* Tarjeta del Modal */}
-      <div className="relative bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 z-10">
+      <div className="relative bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-slate-100 z-10 animate-scale-in">
         
         {/* Cabecera */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div className="flex items-center justify-between pb-3.5 border-b border-slate-100">
           <div>
-            <h3 className="text-xl font-black text-slate-900">
-              Finalizar Pedido
+            <h3 className="text-xl font-serif font-bold text-slate-900">
+              Confirmar Pedido
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Te conectaremos directo con el WhatsApp de la carretilla
+              Conexión directa con la carretilla por WhatsApp
             </p>
           </div>
           <button
@@ -105,35 +97,33 @@ export default function CheckoutModal({
           </button>
         </div>
 
-        {/* Mensaje de error si falta algún dato */}
         {errorMsg && (
-          <div className="mt-3 p-3 bg-red-50 text-red-600 rounded-xl text-xs font-semibold border border-red-200">
+          <div className="mt-3.5 p-3 bg-red-50 text-red-600 rounded-xl text-xs font-semibold border border-red-200">
             {errorMsg}
           </div>
         )}
 
-        {/* Formulario de Datos */}
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
           
-          {/* Campo: Nombre */}
+          {/* Nombre */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              ¿A nombre de quién va el pedido? *
+              Nombre de quien recibe *
             </label>
             <div className="relative">
               <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
               <input
                 type="text"
                 required
-                placeholder="Ej. Juan Pérez"
+                placeholder="Ej. Carlos Mendoza"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-red/20 focus:border-brand-red"
+                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E07A5F]/20 focus:border-[#E07A5F]"
               />
             </div>
           </div>
 
-          {/* Campo: Teléfono */}
+          {/* Teléfono */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
               Número de Celular *
@@ -146,12 +136,12 @@ export default function CheckoutModal({
                 placeholder="Ej. 987 654 321"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-red/20 focus:border-brand-red"
+                className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E07A5F]/20 focus:border-[#E07A5F]"
               />
             </div>
           </div>
 
-          {/* Campo: Dirección (solo si es delivery) */}
+          {/* Dirección */}
           {deliveryType === 'delivery' && (
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -165,77 +155,79 @@ export default function CheckoutModal({
                   placeholder="Ej: Jr. Lima 123 (Frente al parque)"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-red/20 focus:border-brand-red"
+                  className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#E07A5F]/20 focus:border-[#E07A5F]"
                 />
               </div>
             </div>
           )}
 
-          {/* Selector de Método de Pago */}
+          {/* Selector de Método de Pago con Logos SVG */}
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              ¿Cómo vas a pagar?
+              Método de Pago
             </label>
             <div className="grid grid-cols-3 gap-2">
+              
               <button
                 type="button"
                 onClick={() => setPaymentMethod('yape')}
-                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                className={`py-2.5 px-2 rounded-xl transition cursor-pointer flex flex-col items-center justify-center gap-1 border ${
                   paymentMethod === 'yape'
-                    ? 'border-purple-600 bg-purple-50 text-purple-700'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'border-[#742284] bg-purple-50 ring-2 ring-purple-500/20'
+                    : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
-                <span>Yape</span>
+                <YapeLogo className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setPaymentMethod('plin')}
-                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                className={`py-2.5 px-2 rounded-xl transition cursor-pointer flex flex-col items-center justify-center gap-1 border ${
                   paymentMethod === 'plin'
-                    ? 'border-cyan-600 bg-cyan-50 text-cyan-700'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'border-[#00A8B5] bg-cyan-50 ring-2 ring-cyan-500/20'
+                    : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
-                <span>Plin</span>
+                <PlinLogo className="w-4 h-4" />
               </button>
 
               <button
                 type="button"
                 onClick={() => setPaymentMethod('efectivo')}
-                className={`py-2 px-2.5 rounded-xl text-xs font-bold border transition cursor-pointer flex flex-col items-center justify-center gap-1 ${
+                className={`py-2.5 px-2 rounded-xl transition cursor-pointer flex flex-col items-center justify-center gap-1 border ${
                   paymentMethod === 'efectivo'
-                    ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'border-emerald-600 bg-emerald-50 ring-2 ring-emerald-500/20'
+                    : 'border-slate-200 bg-white hover:bg-slate-50'
                 }`}
               >
-                <span>Efectivo</span>
+                <CashLogo className="w-4 h-4" />
               </button>
+
             </div>
           </div>
 
           {/* Resumen Total */}
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
-            <span className="font-bold text-slate-600">Total a pagar:</span>
-            <span className="text-base font-black text-brand-red">
+          <div className="p-3.5 bg-slate-50 rounded-2xl border border-slate-100 flex items-center justify-between text-xs mt-2">
+            <span className="font-bold text-slate-600">Presupuesto a pagar:</span>
+            <span className="text-base font-black text-[#E07A5F]">
               {formatCurrency(total)}
             </span>
           </div>
 
-          {/* Botón de Enviar a WhatsApp */}
+          {/* Botón WhatsApp */}
           <button
             type="submit"
-            className="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white py-3.5 px-4 rounded-2xl font-black text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition cursor-pointer"
+            className="w-full mt-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/25 transition cursor-pointer"
           >
             <Send className="w-4 h-4" />
-            <span>Enviar Pedido a WhatsApp</span>
+            <span>Enviar Pedido por WhatsApp</span>
           </button>
         </form>
 
-        <div className="mt-3 text-center flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
+        <div className="mt-3.5 text-center flex items-center justify-center gap-1.5 text-[11px] text-slate-400">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Atención rápida y directa sin intermediarios</span>
+          <span>Atención rápida sin intermediarios</span>
         </div>
 
       </div>

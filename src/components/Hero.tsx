@@ -1,8 +1,38 @@
+import { useState, useEffect } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useTypewriter } from '../hooks/useTypewriter';
 
-export default function Hero() {
-  // Frases dinámicas que van escribiéndose y rotando al lado del título
+interface HeroProps {
+  onExploreMenu: () => void;
+  onExploreAbout: () => void;
+}
+
+const HERO_SLIDES = [
+  {
+    image: '/images/hero/hero-ceviche.jpg',
+    alt: 'Ceviche Carretillero Clásico',
+    tag: 'Pesca fresca del día',
+  },
+  {
+    image: '/images/hero/hero-wok.jpg',
+    alt: 'Chifa al Wok a Fuego Vivo',
+    tag: 'Fuego al Wok a más de 300°C',
+  },
+  {
+    image: '/images/hero/hero-mariscos.jpg',
+    alt: 'Dúo Marino y Chicharrón Crocante',
+    tag: 'Chicharrón de pota y salsa criolla',
+  },
+  {
+    image: '/images/hero/hero-chifa.jpg',
+    alt: 'Arroz Chaufa Especial Ahumado',
+    tag: 'Arroz chaufa al paso',
+  },
+];
+
+export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
+  const [currentSlide, setCurrentSlide] = useState(0);
+
   const dynamicText = useTypewriter({
     words: [
       'servido en la mesa.',
@@ -16,84 +46,126 @@ export default function Hero() {
     pauseDuration: 2000,
   });
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   return (
-    // SECCIÓN HERO ESTILO ALTA GASTRONOMÍA CONTEMPORÁNEA (Inspirada en MAREA)
     <section
       id="inicio"
       className="relative min-h-[92vh] sm:min-h-screen flex items-center overflow-hidden bg-slate-950 text-white"
     >
-      {/* 
-        1. FOTO MACRO DE CEVICHE & CHICHARRÓN DE ALTA RESOLUCIÓN:
-        Cubre el 100% del fondo con atmósfera gastronómica cinematográfica
-      */}
-      <img
-        src="https://images.unsplash.com/photo-1535400255456-984241443b29?w=1600&auto=format&fit=crop&q=80"
-        alt="Ceviche fresco carretillero El Chino Marino"
-        fetchPriority="high"
-        decoding="async"
-        className="absolute inset-0 w-full h-full object-cover object-center scale-105 pointer-events-none"
-      />
+      {/* 1. FONDOS EN TRANSICIÓN DINÁMICA */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {HERO_SLIDES.map((slide, index) => {
+          const isActive = index === currentSlide;
+          return (
+            <div
+              key={slide.image}
+              className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
+                isActive
+                  ? 'opacity-100 scale-105'
+                  : 'opacity-0 scale-100'
+              }`}
+            >
+              <img
+                src={slide.image}
+                alt={slide.alt}
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
+          );
+        })}
+      </div>
 
       {/* 
-        2. CAPAS DE DEGRADADO CINEMATOGRÁFICO:
-        Degradado oscuro lateral para hacer emerger la tipografía con contraste impecable
+        2. CAPAS DE DEGRADADOS CINEMATOGRÁFICOS DE MÚLTIPLES TONOS:
+        Combinamos oscuridad lateral para legibilidad con destellos sutiles de ámbar y vino
+        que realzan la calidez de la comida sin saturar.
       */}
-      <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/75 to-black/30 pointer-events-none" />
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-black/60 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/80 to-black/35 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-[#18110e]/25 to-black/70 pointer-events-none" />
+      <div className="absolute inset-0 bg-radial from-orange-950/20 via-transparent to-transparent pointer-events-none" />
 
-      {/* 3. CONTENIDO PRINCIPAL ALINEADO A LA IZQUIERDA (Estilo Editorial) */}
+      {/* 3. CONTENIDO PRINCIPAL */}
       <div className="relative z-10 w-full max-w-[1550px] mx-auto px-6 sm:px-12 lg:px-16 py-24 sm:py-32">
         <div className="max-w-3xl">
           
-          {/* Línea de ceja (Eyebrow line) */}
+          {/* Línea de ceja */}
           <div className="flex items-center gap-3.5 mb-6 text-xs sm:text-sm font-semibold tracking-[0.22em] text-slate-300 uppercase">
-            <span className="w-10 h-[1.5px] bg-[#E07A5F]" />
+            <span className="w-10 h-[1.5px] bg-gradient-to-r from-transparent to-[#E07A5F]" />
             <span>Chifa al Wok & Cocina del Pacífico · Lima</span>
           </div>
 
-          {/* 
-            TÍTULO MONUMENTAL CON EFECTO TYPEWRITER (Máquina de escribir):
-            'El Pacífico' fijo en serif editorial + frase en cursiva color coral que va escribiéndose
-          */}
+          {/* TÍTULO MONUMENTAL CON EFECTO TYPEWRITER */}
           <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl lg:text-[5.5rem] tracking-tight leading-[1.08] text-[#FDFBF7]">
             <span className="block font-normal">El Pacífico</span>
             <span className="block italic text-[#F27059] font-serif font-normal min-h-[1.2em]">
               {dynamicText}
-              {/* Cursor parpadeante estilo máquina de escribir */}
               <span className="inline-block w-[3px] h-[0.8em] bg-[#F27059] ml-1.5 align-middle animate-pulse" />
             </span>
           </h1>
 
-          {/* Bajada y Botón de Exploración */}
+          {/* Bajada y Botones con navegación directa */}
           <div className="mt-8 sm:mt-12 flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-10">
             <p className="text-slate-300 text-sm sm:text-base md:text-lg max-w-md font-light leading-relaxed">
               Sabores honestos del mar, fuego del wok a más de 300°C y una mirada auténtica a nuestra tradición carretillera.
             </p>
 
-            {/* Botón circular con flecha (idéntico a la referencia) */}
-            <a
-              href="#menu"
-              aria-label="Ir a la carta completa"
-              className="group w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-white/40 hover:border-white bg-white/5 hover:bg-white flex items-center justify-center transition-all duration-300 cursor-pointer flex-shrink-0 shadow-lg"
-            >
-              <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 text-white group-hover:text-slate-950 group-hover:translate-x-1 transition-all duration-300" />
-            </a>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={onExploreMenu}
+                aria-label="Ir a la carta completa"
+                className="group w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-white/40 hover:border-white bg-white/5 hover:bg-white flex items-center justify-center transition-all duration-300 cursor-pointer flex-shrink-0 shadow-lg shadow-black/40"
+              >
+                <ArrowRight className="w-5 h-5 sm:w-6 sm:h-6 text-white group-hover:text-slate-950 group-hover:translate-x-1 transition-all duration-300" />
+              </button>
+
+              <button
+                onClick={onExploreAbout}
+                className="text-xs uppercase tracking-widest text-slate-300 hover:text-white py-2 px-3 transition cursor-pointer"
+              >
+                Nuestra Historia
+              </button>
+            </div>
           </div>
 
         </div>
       </div>
 
-      {/* 4. DETALLES EDITORIALES AL BORDE: */}
-      
-      {/* Coordenadas geográficas en el lateral derecho vertical */}
+      {/* 4. DETALLES EDITORIALES AL BORDE */}
       <div className="hidden xl:block absolute right-12 top-1/2 -translate-y-1/2 rotate-90 origin-right text-[11px] font-mono tracking-[0.3em] text-slate-400 uppercase select-none pointer-events-none">
         LIMA · PERÚ &nbsp;/&nbsp; 12°03&apos;S 77°02&apos;W
       </div>
 
-      {/* Indicador inferior izquierdo: 'DESCUBRE' */}
       <div className="absolute bottom-8 left-6 sm:left-12 lg:left-16 flex items-center gap-3 text-xs tracking-[0.25em] text-slate-400 uppercase select-none">
         <span className="w-[1.5px] h-6 bg-slate-500 animate-pulse" />
         <span className="text-[11px] font-semibold text-slate-300">Descubre</span>
+      </div>
+
+      {/* 5. INDICADORES DE FOTOS */}
+      <div className="absolute bottom-8 right-6 sm:right-12 lg:right-16 flex items-center gap-2.5 z-20">
+        {HERO_SLIDES.map((slide, idx) => {
+          const isActive = idx === currentSlide;
+          return (
+            <button
+              key={slide.image}
+              onClick={() => setCurrentSlide(idx)}
+              aria-label={`Ver foto: ${slide.alt}`}
+              className={`h-1.5 rounded-full transition-all duration-500 cursor-pointer ${
+                isActive
+                  ? 'w-8 bg-[#F27059]'
+                  : 'w-2 bg-white/30 hover:bg-white/60'
+              }`}
+            />
+          );
+        })}
       </div>
     </section>
   );

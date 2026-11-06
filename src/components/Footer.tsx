@@ -1,45 +1,79 @@
 import { Heart } from 'lucide-react';
-import Logo from './Logo';
+import { YapeLogo, PlinLogo, CashLogo } from './PaymentBadges';
+import type { ViewMode } from '../types/restaurant';
 
-export default function Footer() {
+interface FooterProps {
+  onNavigate?: (view: ViewMode) => void;
+}
+
+export default function Footer({ onNavigate }: FooterProps) {
   const currentYear = new Date().getFullYear();
 
+  const handleLinkClick = (view: ViewMode) => {
+    if (onNavigate) {
+      onNavigate(view);
+    }
+  };
+
   return (
-    <footer className="bg-slate-950 text-slate-400 py-12 border-t border-slate-900">
-      <div className="w-full max-w-[1550px] mx-auto px-6 sm:px-10 lg:px-14">
+    // FOOTER EN DEGRADADO FLUIDO (Sin líneas duras que corten la experiencia)
+    <footer className="bg-gradient-to-b from-slate-950 via-[#0a0d12] to-black text-slate-300 py-16">
+      <div className="w-full max-w-[1550px] mx-auto px-6 sm:px-12 lg:px-16">
         
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-slate-900">
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 pb-10 border-b border-white/5">
           
-          {/* Logo oficial */}
-          <div className="flex items-center gap-3">
-            <Logo size="sm" />
+          {/* 1. Logotipo Editorial Elegante */}
+          <button
+            onClick={() => handleLinkClick('inicio')}
+            className="group flex flex-col text-left cursor-pointer"
+          >
+            <span className="font-serif text-2xl sm:text-3xl font-normal tracking-[0.2em] text-[#FDFBF7] uppercase transition-colors group-hover:text-[#F27059]">
+              El Chino Marino
+            </span>
+            <span className="text-[10px] sm:text-[11px] font-sans font-light tracking-[0.35em] text-[#E07A5F] uppercase mt-0.5">
+              Cocina del Pacífico & Wok
+            </span>
+          </button>
+
+          {/* 2. Enlaces Rápidos de Navegación */}
+          <div className="flex flex-wrap justify-center gap-6 sm:gap-8 text-sm font-semibold text-slate-300">
+            <button
+              onClick={() => handleLinkClick('inicio')}
+              className="hover:text-[#F27059] transition cursor-pointer"
+            >
+              Inicio
+            </button>
+            <button
+              onClick={() => handleLinkClick('menu')}
+              className="hover:text-[#F27059] transition cursor-pointer"
+            >
+              La Carta
+            </button>
+            <button
+              onClick={() => handleLinkClick('nosotros')}
+              className="hover:text-[#F27059] transition cursor-pointer"
+            >
+              Nuestra Esencia
+            </button>
+            <button
+              onClick={() => handleLinkClick('contacto')}
+              className="hover:text-[#F27059] transition cursor-pointer"
+            >
+              Ubicación y Horarios
+            </button>
           </div>
 
-          {/* Enlaces Rápidos */}
-          <div className="flex flex-wrap justify-center gap-8 text-sm font-semibold text-slate-400">
-            <a href="#inicio" className="hover:text-white transition">Inicio</a>
-            <a href="#menu" className="hover:text-white transition">Nuestra Carta</a>
-            <a href="#nosotros" className="hover:text-white transition">Nosotros</a>
-            <a href="#contacto" className="hover:text-white transition">Ubicación y Horarios</a>
-          </div>
-
-          {/* Métodos de Pago Aceptados */}
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-slate-500 font-medium">Aceptamos:</span>
-            <span className="bg-purple-900/40 text-purple-300 border border-purple-700/40 text-[11px] font-bold px-3 py-1 rounded-lg">
-              Yape
-            </span>
-            <span className="bg-cyan-900/40 text-cyan-300 border border-cyan-700/40 text-[11px] font-bold px-3 py-1 rounded-lg">
-              Plin
-            </span>
-            <span className="bg-emerald-900/40 text-emerald-300 border border-emerald-700/40 text-[11px] font-bold px-3 py-1 rounded-lg">
-              Efectivo
-            </span>
+          {/* 3. Logos Vectoriales Oficiales de Pago */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="text-xs text-slate-400 font-medium mr-1">Aceptamos:</span>
+            <YapeLogo className="w-5 h-5" />
+            <PlinLogo className="w-5 h-5" />
+            <CashLogo className="w-4 h-4" />
           </div>
 
         </div>
 
-        {/* Créditos y Copyright */}
+        {/* 4. Créditos y Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
           <p>
             © {currentYear} El Chino Marino. Todos los derechos reservados.
