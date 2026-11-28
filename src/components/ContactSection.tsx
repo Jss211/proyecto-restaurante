@@ -5,8 +5,8 @@ export default function ContactSection() {
   return (
     <section id="contacto" className="py-16 sm:py-20 bg-slate-900 text-white relative overflow-hidden">
       
-      {/* Círculo decorativo de fondo */}
-      <div className="absolute -top-40 -right-40 w-96 h-96 bg-brand-orange/10 rounded-full blur-3xl pointer-events-none" />
+      {/* Resplandor decorativo optimizado con gradiente radial */}
+      <div className="absolute -top-40 -right-40 w-96 h-96 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.14)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         

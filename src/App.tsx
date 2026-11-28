@@ -12,15 +12,63 @@ import CartFloatingButton from './components/CartFloatingButton';
 import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
 import AuthModal from './components/AuthModal';
+import Preloader from './components/Preloader';
+import AdminDashboard from './components/AdminDashboard';
 import { CATEGORIES, DISHES } from './data/mockDishes';
 import { useCart } from './hooks/useCart';
-import type { CategoryId, ViewMode } from './types/restaurant';
+import type { CategoryId, ViewMode, Dish } from './types/restaurant';
 import { ArrowRight, MapPin, Clock, Phone, UtensilsCrossed } from 'lucide-react';
 import { RESTAURANT_PHONE } from './utils/whatsapp';
 
 export default function App() {
   // Estado para controlar la página / sección activa seleccionada desde el Navbar
   const [currentView, setCurrentView] = useState<ViewMode>('inicio');
+
+  // Estado dinámico de platos con persistencia local (listo para conectar con Supabase / base de datos)
+  const [dishes, setDishes] = useState<Dish[]>(() => {
+    try {
+      const saved = localStorage.getItem('chino_dishes');
+      if (saved) return JSON.parse(saved);
+    } catch (_) {}
+    return DISHES;
+  });
+
+  const handleUpdateDish = (updatedDish: Dish) => {
+    setDishes((prev) => {
+      const next = prev.map((d) => (d.id === updatedDish.id ? updatedDish : d));
+      try {
+        localStorage.setItem('chino_dishes', JSON.stringify(next));
+      } catch (_) {}
+      return next;
+    });
+  };
+
+  const handleAddDish = (newDish: Dish) => {
+    setDishes((prev) => {
+      const next = [newDish, ...prev];
+      try {
+        localStorage.setItem('chino_dishes', JSON.stringify(next));
+      } catch (_) {}
+      return next;
+    });
+  };
+
+  const handleDeleteDish = (dishId: string) => {
+    setDishes((prev) => {
+      const next = prev.filter((d) => d.id !== dishId);
+      try {
+        localStorage.setItem('chino_dishes', JSON.stringify(next));
+      } catch (_) {}
+      return next;
+    });
+  };
+
+  const handleResetDishes = () => {
+    setDishes(DISHES);
+    try {
+      localStorage.removeItem('chino_dishes');
+    } catch (_) {}
+  };
 
   // Categoría seleccionada dentro de la carta
   const [selectedCategory, setSelectedCategory] = useState<CategoryId>('todos');
@@ -50,7 +98,7 @@ export default function App() {
   // Función para navegar entre secciones limpiamente sin recargas
   const handleNavigate = (view: ViewMode) => {
     setCurrentView(view);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleOpenAuth = (mode: 'login' | 'register') => {
@@ -64,11 +112,14 @@ export default function App() {
   };
 
   // Seleccionamos 4 platos emblemáticos destacados para la portada de inicio
-  const featuredDishes = DISHES.filter((dish) => dish.popular).slice(0, 4);
+  const featuredDishes = dishes.filter((dish) => dish.popular).slice(0, 4);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-[#E07A5F] selection:text-white">
       
+      {/* 0. Pantalla de Bienvenida y Carga Inicial (Preloader Editorial) */}
+      <Preloader />
+
       {/* 1. Barra de Navegación con cambio de sección al hacer clic */}
       <Navbar
         currentView={currentView}
@@ -98,8 +149,8 @@ export default function App() {
             */}
             <section className="relative bg-gradient-to-b from-slate-950 via-[#141820] via-[#1a1412] to-[#12161c] py-20 sm:py-28 px-6 sm:px-12 lg:px-16 -mt-1 overflow-hidden">
               
-              {/* Resplandor ambiental de fondo */}
-              <div className="absolute top-10 right-10 w-96 h-96 bg-orange-500/10 rounded-full blur-[130px] pointer-events-none" />
+              {/* Resplandor ambiental de fondo optimizado con gradiente radial */}
+              <div className="absolute top-10 right-10 w-96 h-96 bg-[radial-gradient(circle_at_center,rgba(249,115,22,0.12)_0%,transparent_70%)] pointer-events-none" />
 
               <div className="max-w-6xl mx-auto relative z-10">
                 <div className="flex flex-col md:flex-row items-start md:items-end justify-between gap-4 mb-12">
@@ -116,7 +167,7 @@ export default function App() {
                     onClick={() => handleNavigate('menu')}
                     className="inline-flex items-center gap-2 text-sm font-bold text-[#E07A5F] hover:text-white transition cursor-pointer"
                   >
-                    <span>Ver Carta Completa ({DISHES.length} especialidades)</span>
+                    <span>Ver Carta Completa ({dishes.length} especialidades)</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </div>
@@ -241,7 +292,7 @@ export default function App() {
 
             {/* Cuadrícula completa de platos */}
             <DishList
-              dishes={DISHES}
+              dishes={dishes}
               selectedCategory={selectedCategory}
               onAddToCart={addToCart}
             />
@@ -253,23 +304,7 @@ export default function App() {
         {/* ======================================================== */}
         {currentView === 'nosotros' && (
           <div className="pt-24 animate-fade-in">
-            <AboutSection />
-
-            <div className="py-16 text-center bg-slate-900">
-              <h3 className="font-serif text-2xl sm:text-3xl text-white mb-2">
-                ¿Se te antojó probar nuestro sazón?
-              </h3>
-              <p className="text-slate-400 text-sm mb-6 font-light">
-                Revisa los platos disponibles para hoy y calcula tu pedido.
-              </p>
-              <button
-                onClick={() => handleNavigate('menu')}
-                className="inline-flex items-center gap-2 bg-[#E07A5F] hover:bg-orange-600 active:scale-95 text-white font-bold text-sm px-6 py-3 rounded-2xl shadow-lg shadow-orange-500/25 transition cursor-pointer"
-              >
-                <span>Ver La Carta Completa</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            <AboutSection onExploreMenu={() => handleNavigate('menu')} />
           </div>
         )}
 
@@ -280,6 +315,20 @@ export default function App() {
           <div className="pt-24 animate-fade-in">
             <ContactSection />
           </div>
+        )}
+
+        {/* ======================================================== */}
+        {/* VISTA 5: PANEL DE ADMINISTRADOR (Gestión de carta/dueño)  */}
+        {/* ======================================================== */}
+        {currentView === 'admin' && (
+          <AdminDashboard
+            dishes={dishes}
+            onUpdateDish={handleUpdateDish}
+            onAddDish={handleAddDish}
+            onDeleteDish={handleDeleteDish}
+            onResetDishes={handleResetDishes}
+            onExitAdmin={() => handleNavigate('inicio')}
+          />
         )}
 
       </main>
@@ -327,6 +376,7 @@ export default function App() {
         isOpen={isAuthOpen}
         initialMode={authMode}
         onClose={() => setIsAuthOpen(false)}
+        onNavigateToAdmin={() => handleNavigate('admin')}
       />
 
     </div>

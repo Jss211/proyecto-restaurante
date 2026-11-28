@@ -48,7 +48,7 @@ export default function Navbar({
     <header
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
         isSolidNavbar
-          ? 'bg-slate-950/95 backdrop-blur-md border-b border-white/10 shadow-lg'
+          ? 'bg-slate-950/95 backdrop-blur-md shadow-2xl shadow-black/80'
           : 'bg-gradient-to-b from-black/85 via-black/45 to-transparent'
       }`}
     >
@@ -143,7 +143,7 @@ export default function Navbar({
 
       {/* Menú móvil desplegable */}
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-slate-950/98 border-b border-white/10 px-6 py-6 space-y-3">
+        <div className="lg:hidden bg-slate-950/98 shadow-2xl px-6 py-6 space-y-3">
           {navLinks.map((link) => {
             const isActive = currentView === link.view;
             return (

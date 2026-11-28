@@ -5,12 +5,14 @@ interface AuthModalProps {
   isOpen: boolean;
   initialMode?: 'login' | 'register';
   onClose: () => void;
+  onNavigateToAdmin?: () => void;
 }
 
 export default function AuthModal({
   isOpen,
   initialMode = 'login',
   onClose,
+  onNavigateToAdmin,
 }: AuthModalProps) {
   // Pestaña activa: iniciar sesión o registrarse
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
@@ -179,6 +181,22 @@ export default function AuthModal({
         <p className="mt-4 text-center text-[11px] text-slate-400">
           Tus pedidos y platos favoritos quedarán guardados.
         </p>
+
+        {/* Acceso directo al Panel de Administrador para el dueño */}
+        {onNavigateToAdmin && (
+          <div className="mt-4 pt-4 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onNavigateToAdmin();
+              }}
+              className="text-xs text-amber-600 hover:text-amber-700 font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+            >
+              <span>🔑 ¿Eres el dueño? Entrar al Panel de Administración</span>
+            </button>
+          </div>
+        )}
 
       </div>
     </div>

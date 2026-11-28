@@ -30,9 +30,8 @@ const HERO_SLIDES = [
   },
 ];
 
-export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-
+// Componente aislado para el Typewriter: evita que todo el árbol de Hero se re-renderice en cada letra
+function TypewriterText() {
   const dynamicText = useTypewriter({
     words: [
       'servido en la mesa.',
@@ -45,6 +44,17 @@ export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
     deletingSpeed: 40,
     pauseDuration: 2000,
   });
+
+  return (
+    <span className="block italic text-[#F27059] font-serif font-normal min-h-[1.2em]">
+      {dynamicText}
+      <span className="inline-block w-[3px] h-[0.8em] bg-[#F27059] ml-1.5 align-middle animate-pulse" />
+    </span>
+  );
+}
+
+export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
+  const [currentSlide, setCurrentSlide] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -59,17 +69,15 @@ export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
       id="inicio"
       className="relative min-h-[92vh] sm:min-h-screen flex items-center overflow-hidden bg-slate-950 text-white"
     >
-      {/* 1. FONDOS EN TRANSICIÓN DINÁMICA */}
+      {/* 1. FONDOS EN TRANSICIÓN DINÁMICA (Optimizado para GPU con will-change-opacity) */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         {HERO_SLIDES.map((slide, index) => {
           const isActive = index === currentSlide;
           return (
             <div
               key={slide.image}
-              className={`absolute inset-0 transition-all duration-1000 ease-in-out ${
-                isActive
-                  ? 'opacity-100 scale-105'
-                  : 'opacity-0 scale-100'
+              className={`absolute inset-0 transition-opacity duration-700 ease-in-out will-change-[opacity] ${
+                isActive ? 'opacity-100 z-10' : 'opacity-0 z-0'
               }`}
             >
               <img
@@ -87,11 +95,18 @@ export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
       {/* 
         2. CAPAS DE DEGRADADOS CINEMATOGRÁFICOS DE MÚLTIPLES TONOS:
         Combinamos oscuridad lateral para legibilidad con destellos sutiles de ámbar y vino
-        que realzan la calidez de la comida sin saturar.
+        que realzan la calidez de la comida sin saturar la GPU.
       */}
       <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/80 to-black/35 pointer-events-none" />
       <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-[#18110e]/25 to-black/70 pointer-events-none" />
-      <div className="absolute inset-0 bg-radial from-orange-950/20 via-transparent to-transparent pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(67,20,7,0.25)_0%,transparent_70%)] pointer-events-none" />
+
+      {/* 
+        FUNDIDO INFERIOR CINEMATOGRÁFICO PROFUNDO (Sin cortes bruscos):
+        Cubre los últimos 250px-380px de la imagen y la desvanece suave y progresivamente
+        hacia el color base slate-950 antes del límite inferior del Hero.
+      */}
+      <div className="absolute bottom-0 inset-x-0 h-64 sm:h-80 lg:h-96 bg-gradient-to-t from-slate-950 via-slate-950/90 via-slate-950/40 to-transparent pointer-events-none z-10" />
 
       {/* 3. CONTENIDO PRINCIPAL */}
       <div className="relative z-10 w-full max-w-[1550px] mx-auto px-6 sm:px-12 lg:px-16 py-24 sm:py-32">
@@ -103,13 +118,10 @@ export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
             <span>Chifa al Wok & Cocina del Pacífico · Lima</span>
           </div>
 
-          {/* TÍTULO MONUMENTAL CON EFECTO TYPEWRITER */}
+          {/* TÍTULO MONUMENTAL CON EFECTO TYPEWRITER AISLADO */}
           <h1 className="font-serif text-5xl sm:text-7xl md:text-8xl lg:text-[5.5rem] tracking-tight leading-[1.08] text-[#FDFBF7]">
             <span className="block font-normal">El Pacífico</span>
-            <span className="block italic text-[#F27059] font-serif font-normal min-h-[1.2em]">
-              {dynamicText}
-              <span className="inline-block w-[3px] h-[0.8em] bg-[#F27059] ml-1.5 align-middle animate-pulse" />
-            </span>
+            <TypewriterText />
           </h1>
 
           {/* Bajada y Botones con navegación directa */}
@@ -144,7 +156,7 @@ export default function Hero({ onExploreMenu, onExploreAbout }: HeroProps) {
         LIMA · PERÚ &nbsp;/&nbsp; 12°03&apos;S 77°02&apos;W
       </div>
 
-      <div className="absolute bottom-8 left-6 sm:left-12 lg:left-16 flex items-center gap-3 text-xs tracking-[0.25em] text-slate-400 uppercase select-none">
+      <div className="absolute bottom-8 left-6 sm:left-12 lg:left-16 flex items-center gap-3 text-xs tracking-[0.25em] text-slate-400 uppercase select-none z-20">
         <span className="w-[1.5px] h-6 bg-slate-500 animate-pulse" />
         <span className="text-[11px] font-semibold text-slate-300">Descubre</span>
       </div>

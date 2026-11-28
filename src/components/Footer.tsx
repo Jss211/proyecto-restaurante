@@ -73,16 +73,29 @@ export default function Footer({ onNavigate }: FooterProps) {
 
         </div>
 
-        {/* 4. Créditos y Copyright */}
+        {/* 4. Créditos, Acceso de Administrador y Copyright */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
           <p>
             © {currentYear} El Chino Marino. Todos los derechos reservados.
           </p>
-          <p className="flex items-center gap-1.5">
-            <span>Sabor tradicional preparado con</span>
-            <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
-            <span>para el barrio.</span>
-          </p>
+
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => handleLinkClick('admin')}
+              className="inline-flex items-center gap-1.5 text-slate-400 hover:text-amber-400 transition cursor-pointer"
+              title="Panel exclusivo para el dueño del restaurante"
+            >
+              <span>🔑 Acceso Administrador (Dueño)</span>
+            </button>
+
+            <span className="text-slate-700 hidden sm:inline">|</span>
+
+            <p className="flex items-center gap-1.5">
+              <span>Sabor tradicional preparado con</span>
+              <Heart className="w-3.5 h-3.5 text-red-500 fill-red-500 inline" />
+              <span>para el barrio.</span>
+            </p>
+          </div>
         </div>
 
       </div>

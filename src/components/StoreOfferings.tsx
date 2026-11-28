@@ -50,9 +50,9 @@ export default function StoreOfferings({
     // complementado con esferas de luz ambiental (blur) para máxima profundidad.
     <section className="relative bg-gradient-to-b from-[#12161c] via-[#161214] to-slate-950 py-20 sm:py-28 px-6 sm:px-12 lg:px-16 overflow-hidden">
       
-      {/* Resplandor ambiental de color cálido en el fondo (sin ralentizar la GPU) */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-orange-600/10 rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-10 -right-32 w-96 h-96 bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
+      {/* Resplandor ambiental de color cálido en el fondo (sin coste de GPU con gradientes radiales) */}
+      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-[radial-gradient(circle_at_center,rgba(234,88,12,0.12)_0%,transparent_70%)] pointer-events-none" />
+      <div className="absolute bottom-10 -right-32 w-96 h-96 bg-[radial-gradient(circle_at_center,rgba(220,38,38,0.10)_0%,transparent_70%)] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
         
