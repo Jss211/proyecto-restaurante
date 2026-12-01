@@ -1,5 +1,5 @@
 // Modos de vista / páginas de la web
-export type ViewMode = 'inicio' | 'menu' | 'nosotros' | 'contacto' | 'admin';
+export type ViewMode = 'inicio' | 'menu' | 'nosotros' | 'contacto' | 'admin' | 'auth';
 
 // Categorías disponibles en la carretilla
 export type CategoryId = 'todos' | 'chifa' | 'ceviche' | 'bebidas' | 'combos';

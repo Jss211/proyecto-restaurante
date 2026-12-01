@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { ShoppingBag, Menu, X, ArrowUpRight } from 'lucide-react';
+import { ShoppingBag, Menu, X, ArrowUpRight, LogOut, User as UserIcon } from 'lucide-react';
+import type { User } from '@supabase/supabase-js';
 import type { ViewMode } from '../types/restaurant';
 
 interface NavbarProps {
@@ -8,6 +9,8 @@ interface NavbarProps {
   totalItems: number;
   onOpenCart: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
+  user?: User | null;
+  onSignOut?: () => void;
 }
 
 export default function Navbar({
@@ -16,6 +19,8 @@ export default function Navbar({
   totalItems,
   onOpenCart,
   onOpenAuth,
+  user,
+  onSignOut,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
@@ -111,13 +116,34 @@ export default function Navbar({
               )}
             </button>
 
-            {/* Iniciar Sesión */}
-            <button
-              onClick={() => onOpenAuth('login')}
-              className="hidden sm:inline-block text-xs uppercase tracking-widest text-slate-300 hover:text-white transition font-medium cursor-pointer"
-            >
-              Iniciar Sesión
-            </button>
+            {/* Iniciar Sesión o Usuario conectado */}
+            {user ? (
+              <div className="hidden sm:flex items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs text-slate-200 font-medium max-w-[140px] truncate">
+                  <UserIcon className="w-3.5 h-3.5 text-[#F27059] shrink-0" />
+                  <span className="truncate">
+                    {(user.user_metadata?.full_name as string | undefined) || user.email}
+                  </span>
+                </span>
+                {onSignOut && (
+                  <button
+                    onClick={onSignOut}
+                    title="Cerrar sesión"
+                    aria-label="Cerrar sesión"
+                    className="p-1.5 text-slate-400 hover:text-white rounded-full hover:bg-white/10 transition cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            ) : (
+              <button
+                onClick={() => onOpenAuth('login')}
+                className="hidden sm:inline-block text-xs uppercase tracking-widest text-slate-300 hover:text-white transition font-medium cursor-pointer"
+              >
+                Iniciar Sesión
+              </button>
+            )}
 
             {/* Botón 'HACER PEDIDO ->' que navega directo a la carta */}
             <button
@@ -162,18 +188,37 @@ export default function Navbar({
           })}
 
           <div className="pt-4 border-t border-white/10 flex flex-col gap-3">
-            <button
-              onClick={() => { setMobileMenuOpen(false); onOpenAuth('login'); }}
-              className="w-full py-2.5 text-center text-xs uppercase tracking-wider text-slate-300 border border-white/20 rounded-xl cursor-pointer"
-            >
-              Iniciar Sesión
-            </button>
-            <button
-              onClick={() => { setMobileMenuOpen(false); onOpenAuth('register'); }}
-              className="w-full py-2.5 text-center text-xs uppercase tracking-wider font-bold text-slate-900 bg-[#E07A5F] rounded-xl cursor-pointer"
-            >
-              Registrarse
-            </button>
+            {user ? (
+              <>
+                <div className="flex items-center justify-center gap-2 text-xs text-slate-200 py-1">
+                  <UserIcon className="w-3.5 h-3.5 text-[#F27059]" />
+                  <span>{(user.user_metadata?.full_name as string | undefined) || user.email}</span>
+                </div>
+                {onSignOut && (
+                  <button
+                    onClick={() => { setMobileMenuOpen(false); onSignOut(); }}
+                    className="w-full py-2.5 text-center text-xs uppercase tracking-wider text-slate-300 border border-white/20 rounded-xl cursor-pointer"
+                  >
+                    Cerrar Sesión
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); onOpenAuth('login'); }}
+                  className="w-full py-2.5 text-center text-xs uppercase tracking-wider text-slate-300 border border-white/20 rounded-xl cursor-pointer"
+                >
+                  Iniciar Sesión
+                </button>
+                <button
+                  onClick={() => { setMobileMenuOpen(false); onOpenAuth('register'); }}
+                  className="w-full py-2.5 text-center text-xs uppercase tracking-wider font-bold text-slate-900 bg-[#E07A5F] rounded-xl cursor-pointer"
+                >
+                  Registrarse
+                </button>
+              </>
+            )}
           </div>
         </div>
       )}

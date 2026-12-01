@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import CategoryFilter from './components/CategoryFilter';
@@ -11,11 +12,12 @@ import Footer from './components/Footer';
 import CartFloatingButton from './components/CartFloatingButton';
 import CartDrawer from './components/CartDrawer';
 import CheckoutModal from './components/CheckoutModal';
-import AuthModal from './components/AuthModal';
+import AuthView from './components/AuthView';
 import Preloader from './components/Preloader';
 import AdminDashboard from './components/AdminDashboard';
 import { CATEGORIES, DISHES } from './data/mockDishes';
 import { useCart } from './hooks/useCart';
+import { supabase } from './lib/supabase';
 import type { CategoryId, ViewMode, Dish } from './types/restaurant';
 import { ArrowRight, MapPin, Clock, Phone, UtensilsCrossed } from 'lucide-react';
 import { RESTAURANT_PHONE } from './utils/whatsapp';
@@ -23,6 +25,24 @@ import { RESTAURANT_PHONE } from './utils/whatsapp';
 export default function App() {
   // Estado para controlar la página / sección activa seleccionada desde el Navbar
   const [currentView, setCurrentView] = useState<ViewMode>('inicio');
+  const [previousView, setPreviousView] = useState<ViewMode>('inicio');
+  const [user, setUser] = useState<User | null>(null);
+
+  useEffect(() => {
+    if (!supabase) return;
+
+    supabase.auth.getSession().then(({ data }) => {
+      setUser(data.session?.user ?? null);
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => {
+      listener.subscription.unsubscribe();
+    };
+  }, []);
 
   // Estado dinámico de platos con persistencia local (listo para conectar con Supabase / base de datos)
   const [dishes, setDishes] = useState<Dish[]>(() => {
@@ -76,7 +96,6 @@ export default function App() {
   // Modales
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [isAuthOpen, setIsAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
   // Carrito de compras y presupuesto
@@ -103,7 +122,15 @@ export default function App() {
 
   const handleOpenAuth = (mode: 'login' | 'register') => {
     setAuthMode(mode);
-    setIsAuthOpen(true);
+    if (currentView !== 'auth') {
+      setPreviousView(currentView);
+    }
+    handleNavigate('auth');
+  };
+
+  const handleSignOut = async () => {
+    if (!supabase) return;
+    await supabase.auth.signOut();
   };
 
   const handleProceedToCheckout = () => {
@@ -113,6 +140,17 @@ export default function App() {
 
   // Seleccionamos 4 platos emblemáticos destacados para la portada de inicio
   const featuredDishes = dishes.filter((dish) => dish.popular).slice(0, 4);
+
+  if (currentView === 'auth') {
+    return (
+      <AuthView
+        initialMode={authMode}
+        onBack={() => handleNavigate(previousView === 'auth' ? 'inicio' : previousView)}
+        onAuthSuccess={() => handleNavigate(previousView === 'auth' ? 'inicio' : previousView)}
+        onNavigateToAdmin={() => handleNavigate('admin')}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans selection:bg-[#E07A5F] selection:text-white">
@@ -127,6 +165,8 @@ export default function App() {
         totalItems={totalItems}
         onOpenCart={() => setIsCartOpen(true)}
         onOpenAuth={handleOpenAuth}
+        user={user}
+        onSignOut={handleSignOut}
       />
 
       {/* 2. CONTENIDO PRINCIPAL MODULAR */}
@@ -369,14 +409,6 @@ export default function App() {
         total={total}
         deliveryType={deliveryType}
         onOrderCompleted={clearCart}
-      />
-
-      {/* 7. Modal de Iniciar Sesión / Registrarse */}
-      <AuthModal
-        isOpen={isAuthOpen}
-        initialMode={authMode}
-        onClose={() => setIsAuthOpen(false)}
-        onNavigateToAdmin={() => handleNavigate('admin')}
       />
 
     </div>
